@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+key.txt
+frontend/dist/
+*.log
+.DS_Store
+Thumbs.db

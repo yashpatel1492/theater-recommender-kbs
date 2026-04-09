@@ -1,0 +1,240 @@
+[
+  {
+    "id": "R_CONSTRAINT_AMC_ONLY",
+    "type": "hard_constraint",
+    "description": "Only AMC theaters are considered",
+    "conditions": [{ "field": "chain", "op": "neq", "value": "AMC" }],
+    "action": "discard",
+    "category": "constraint"
+  },
+
+  {
+    "id": "R_DISTANCE_VERY_CLOSE",
+    "type": "score",
+    "description": "Theater is within 2 miles",
+    "conditions": [{ "field": "distanceMiles", "op": "lte", "value": 2.0 }],
+    "score": 30,
+    "template": "Very close — {distanceMiles} mi away",
+    "category": "distance"
+  },
+  {
+    "id": "R_DISTANCE_WITHIN_RADIUS",
+    "type": "score",
+    "description": "Theater is between 2 and 5 miles",
+    "conditions": [
+      { "field": "distanceMiles", "op": "gt", "value": 2.0 },
+      { "field": "distanceMiles", "op": "lte", "value": 5.0 }
+    ],
+    "score": 15,
+    "template": "Within comfortable range — {distanceMiles} mi",
+    "category": "distance"
+  },
+  {
+    "id": "R_DISTANCE_FAR_PENALTY",
+    "type": "score",
+    "description": "Theater is near the outer radius boundary (4.5+ miles)",
+    "conditions": [{ "field": "distanceMiles", "op": "gte", "value": 4.5 }],
+    "score": -5,
+    "template": "Near the outer radius boundary — {distanceMiles} mi",
+    "category": "distance"
+  },
+
+  {
+    "id": "R_RATING_STRONG_SIGNAL",
+    "type": "score",
+    "description": "Highly rated with at least 200 reviews",
+    "conditions": [
+      { "field": "rating", "op": "gte", "value": 4.3 },
+      { "field": "reviewCount", "op": "gte", "value": 200 }
+    ],
+    "score": 25,
+    "template": "Highly rated — {rating}★ from {reviewCount} reviews",
+    "category": "quality"
+  },
+  {
+    "id": "R_RATING_GOOD",
+    "type": "score",
+    "description": "Good rating between 4.0 and 4.29",
+    "conditions": [
+      { "field": "rating", "op": "gte", "value": 4.0 },
+      { "field": "rating", "op": "lt", "value": 4.3 }
+    ],
+    "score": 15,
+    "template": "Good rating — {rating}★",
+    "category": "quality"
+  },
+  {
+    "id": "R_SMALL_SAMPLE_PENALTY",
+    "type": "score",
+    "description": "Fewer than 50 reviews — rating signal is weak",
+    "conditions": [{ "field": "reviewCount", "op": "lt", "value": 50 }],
+    "score": -10,
+    "template": "Too few reviews to trust rating ({reviewCount} reviews)",
+    "category": "quality"
+  },
+
+  {
+    "id": "R_SHOWTIME_SOON",
+    "type": "score",
+    "description": "A show starts within the next 30 minutes",
+    "conditions": [
+      { "field": "nextShowtimeMinutes", "op": "not_null" },
+      { "field": "nextShowtimeMinutes", "op": "lte", "value": 30 }
+    ],
+    "score": 20,
+    "template": "Show starts in {nextShowtimeMinutes} min — grab your seat!",
+    "category": "showtime"
+  },
+  {
+    "id": "R_SHOWTIME_CONVENIENT",
+    "type": "score",
+    "description": "A show starts within 31–90 minutes",
+    "conditions": [
+      { "field": "nextShowtimeMinutes", "op": "not_null" },
+      { "field": "nextShowtimeMinutes", "op": "gt", "value": 30 },
+      { "field": "nextShowtimeMinutes", "op": "lte", "value": 90 }
+    ],
+    "score": 12,
+    "template": "Convenient showtime in {nextShowtimeMinutes} min",
+    "category": "showtime"
+  },
+  {
+    "id": "R_SHOWTIME_MANY_OPTIONS",
+    "type": "score",
+    "description": "8 or more remaining showtimes today",
+    "conditions": [{ "field": "showtimeCountToday", "op": "gte", "value": 8 }],
+    "score": 10,
+    "template": "Lots of options — {showtimeCountToday} showtimes remaining today",
+    "category": "showtime"
+  },
+  {
+    "id": "R_SHOWTIME_FEW_OPTIONS",
+    "type": "score",
+    "description": "Fewer than 3 showtimes remaining today",
+    "conditions": [
+      { "field": "showtimesAvailable", "op": "eq", "value": true },
+      { "field": "showtimeCountToday", "op": "lt", "value": 3 }
+    ],
+    "score": -8,
+    "template": "Limited showtimes today — only {showtimeCountToday} remaining",
+    "category": "showtime"
+  },
+  {
+    "id": "R_MISSING_SHOWTIMES",
+    "type": "score",
+    "description": "No showtime data available for this theater",
+    "conditions": [{ "field": "showtimesAvailable", "op": "eq", "value": false }],
+    "score": -12,
+    "template": "Showtime data unavailable — recommendation may be incomplete",
+    "category": "data_quality"
+  },
+
+  {
+    "id": "R_PREMIUM_FORMAT_MATCH",
+    "type": "score",
+    "description": "User's preferred premium format is available",
+    "conditions": [{ "field": "preferredFormatAvailable", "op": "eq", "value": true }],
+    "score": 15,
+    "template": "Preferred format available at this theater",
+    "category": "preference"
+  },
+  {
+    "id": "R_IMAX_AVAILABLE",
+    "type": "score",
+    "description": "Theater has IMAX screens",
+    "conditions": [{ "field": "hasIMAX", "op": "eq", "value": true }],
+    "score": 8,
+    "template": "IMAX available",
+    "category": "amenity"
+  },
+  {
+    "id": "R_DOLBY_AVAILABLE",
+    "type": "score",
+    "description": "Theater has Dolby Cinema",
+    "conditions": [{ "field": "hasDolby", "op": "eq", "value": true }],
+    "score": 6,
+    "template": "Dolby Cinema available",
+    "category": "amenity"
+  },
+  {
+    "id": "R_RECLINERS",
+    "type": "score",
+    "description": "Theater has recliner seating",
+    "conditions": [{ "field": "hasRecliners", "op": "eq", "value": true }],
+    "score": 5,
+    "template": "Recliner seating available",
+    "category": "amenity"
+  },
+
+  {
+    "id": "R_GROUP_FAMILY",
+    "type": "score",
+    "description": "Family group with family-friendly showtimes available",
+    "conditions": [
+      { "field": "groupType", "op": "eq", "value": "family" },
+      { "field": "hasFamilyShowtime", "op": "eq", "value": true }
+    ],
+    "score": 15,
+    "template": "Family-friendly showtimes available this afternoon",
+    "category": "group"
+  },
+  {
+    "id": "R_GROUP_DATE_EVENING",
+    "type": "score",
+    "description": "Date night with evening showtimes available",
+    "conditions": [
+      { "field": "groupType", "op": "eq", "value": "couple" },
+      { "field": "hasEveningShowtime", "op": "eq", "value": true }
+    ],
+    "score": 10,
+    "template": "Evening showtimes available — great for a date night",
+    "category": "group"
+  },
+  {
+    "id": "R_GROUP_DATE_PREMIUM",
+    "type": "score",
+    "description": "Date night at a premium-format theater",
+    "conditions": [
+      { "field": "groupType", "op": "eq", "value": "couple" },
+      { "field": "hasIMAX", "op": "eq", "value": true }
+    ],
+    "score": 8,
+    "template": "Premium IMAX experience — ideal for a date",
+    "category": "group"
+  },
+  {
+    "id": "R_GROUP_FRIENDS_OPTIONS",
+    "type": "score",
+    "description": "Friends group with many showtime options",
+    "conditions": [
+      { "field": "groupType", "op": "eq", "value": "friends" },
+      { "field": "showtimeCountToday", "op": "gte", "value": 5 }
+    ],
+    "score": 8,
+    "template": "Plenty of options to pick from as a group",
+    "category": "group"
+  },
+
+  {
+    "id": "R_ACCESSIBILITY_RESERVED",
+    "type": "score",
+    "description": "User needs accessible seating; theater has reserved seating",
+    "conditions": [
+      { "field": "needsAccessibility", "op": "eq", "value": true },
+      { "field": "hasReservedSeating", "op": "eq", "value": true }
+    ],
+    "score": 20,
+    "template": "Reserved seating available — supports accessibility needs",
+    "category": "accessibility"
+  },
+
+  {
+    "id": "R_TIME_WINDOW_MATCH",
+    "type": "score",
+    "description": "A show is available within the user's requested time window",
+    "conditions": [{ "field": "withinTimeWindow", "op": "eq", "value": true }],
+    "score": 12,
+    "template": "Show available within your requested time window",
+    "category": "preference"
+  }
+]
